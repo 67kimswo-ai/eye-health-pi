@@ -1,22 +1,23 @@
 // ── /api/payments/complete ────────────────────────
-const axios = require('axios');
-const userDB = global.userDB || (global.userDB = {});
-const piClient = () => axios.create({
-  baseURL: 'https://api.minepi.com',
-  headers: { Authorization: `Key ${process.env.PI_API_KEY}`, 'Content-Type': 'application/json' },
-});
+const { requireUser } = require('../_lib/pi');
+const { fetchPayment, assertPremiumPayment, completeAndGrant, sendError } = require('../_lib/payments');
 
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(200).end();
-  const { paymentId, txid, uid } = req.body;
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const piUser = await requireUser(req, res);
+  if (!piUser) return;
+
+  const { paymentId, txid } = req.body || {};
+  if (!txid) return res.status(400).json({ error: 'txid 가 없습니다' });
+
   try {
-    const { data } = await piClient().post(`/v2/payments/${paymentId}/complete`, { txid });
-    if (uid && userDB[uid]) {
-      userDB[uid].isPremium    = true;
-      userDB[uid].premiumUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    }
-    res.status(200).json({ success: true, payment: data });
+    const payment = await fetchPayment(paymentId);
+    assertPremiumPayment(payment, piUser.uid);
+    const result = await completeAndGrant(payment, txid);
+    res.status(200).json({ success: true, ...result });
   } catch (err) {
-    res.status(500).json({ error: '결제 완료 처리 실패' });
+    sendError(res, err, '결제 완료 처리 실패');
   }
 };

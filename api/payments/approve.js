@@ -1,17 +1,20 @@
 // ── /api/payments/approve ─────────────────────────
-const axios = require('axios');
-const piClient = () => axios.create({
-  baseURL: 'https://api.minepi.com',
-  headers: { Authorization: `Key ${process.env.PI_API_KEY}`, 'Content-Type': 'application/json' },
-});
+const { requireUser, piServer } = require('../_lib/pi');
+const { fetchPayment, assertPremiumPayment, sendError } = require('../_lib/payments');
 
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(200).end();
-  const { paymentId } = req.body;
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const piUser = await requireUser(req, res);
+  if (!piUser) return;
+
   try {
-    const { data } = await piClient().post(`/v2/payments/${paymentId}/approve`);
+    const payment = await fetchPayment(req.body?.paymentId);
+    assertPremiumPayment(payment, piUser.uid);
+    const { data } = await piServer.post(`/v2/payments/${encodeURIComponent(payment.identifier)}/approve`);
     res.status(200).json({ success: true, payment: data });
   } catch (err) {
-    res.status(500).json({ error: '결제 승인 실패' });
+    sendError(res, err, '결제 승인 실패');
   }
 };

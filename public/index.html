@@ -10,28 +10,15 @@
   <!-- Pi SDK -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <script>
-    async function initPiSdk() {
-      try {
-        const response = await fetch('/validation-key.txt');
-        if (response.ok) {
-          const validationKey = (await response.text()).trim();
-          if (validationKey) {
-            console.log('[Pi SDK] validation-key.txt 로드 성공');
-            Pi.init({ version: '2.0', validationKey });
-            return;
-          }
-        }
-        console.warn('[Pi SDK] validation-key.txt 없음, 기본 설정 사용');
-        Pi.init({ version: '2.0' });
-      } catch (error) {
-        console.error('[Pi SDK] 초기화 오류:', error);
-        Pi.init({ version: '2.0' });
-      }
-    }
     if (typeof Pi !== 'undefined') {
-      initPiSdk();
+      try {
+        Pi.init({ version: '2.0', sandbox: false });
+        console.log('[Pi SDK] 초기화 완료');
+      } catch (e) {
+        console.error('[Pi SDK] 초기화 오류:', e);
+      }
     } else {
-      console.warn('[Pi SDK] Pi 객체가 아직 로드되지 않음');
+      console.warn('[Pi SDK] Pi 객체 없음 — Pi Browser 아님');
     }
   </script>
 

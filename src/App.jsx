@@ -8,6 +8,7 @@ import VisionTestModule from "./components/VisionTestModule";
 
 // Vercel 배포 시 상대경로 사용 (프론트+백엔드 같은 도메인)
 const API = axios.create({ baseURL: "/api" });
+const auth = (token) => (token ? { headers: { Authorization: `Bearer ${token}` } } : {});
 
 const EYE_EXERCISES = [
   { id: 1, title: "20-20-20 규칙",     desc: "20분마다 6m 거리를 20초간 바라보기", duration: 20, icon: "👁️", reward: 0.1,  color: "#00C9A7" },
@@ -15,6 +16,24 @@ const EYE_EXERCISES = [
   { id: 3, title: "팔밍 휴식",         desc: "따뜻한 손바닥으로 눈을 가볍게 덮기", duration: 60, icon: "🤲", reward: 0.2,  color: "#A78BFA" },
   { id: 4, title: "원근 초점 훈련",   desc: "가까이/멀리 초점 교대로 맞추기",     duration: 45, icon: "🎯", reward: 0.15, color: "#F59E0B" },
 ];
+
+function playDing() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.18, 0.36].forEach((delay, i) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime([880, 1100, 1320][i], ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.35, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.6);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + 0.6);
+    });
+  } catch (e) { /* 오디오 미지원 환경 무시 */ }
+}
 
 // ── 원형 타이머 컴포넌트 ─────────────────────────
 function CircleTimer({ duration, isRunning, onComplete }) {
@@ -28,7 +47,7 @@ function CircleTimer({ duration, isRunning, onComplete }) {
     if (!isRunning) return;
     ref.current = setInterval(() => {
       setTimeLeft(t => {
-        if (t <= 1) { clearInterval(ref.current); onComplete(); return 0; }
+        if (t <= 1) { clearInterval(ref.current); playDing(); onComplete(); return 0; }
         return t - 1;
       });
     }, 1000);
@@ -79,6 +98,7 @@ export default function App() {
   const [rewardInfo,  setRewardInfo]  = useState(null);
   const [isPiBrowser, setIsPiBrowser] = useState(false);
   const [currentUrl,  setCurrentUrl]  = useState("");
+  const [accessToken, setAccessToken] = useState(null);
 
   const notify = (msg, type = "success") => {
     setToast({ msg, type });
@@ -100,10 +120,11 @@ export default function App() {
     const stored = localStorage.getItem('piAccount');
     if (!stored) return;
     try {
-      const { piUser: savedUser, userStats: savedStats } = JSON.parse(stored);
+      const { piUser: savedUser, userStats: savedStats, accessToken: savedToken } = JSON.parse(stored);
       if (savedUser?.uid) {
         setPiUser(savedUser);
         setUserStats(savedStats);
+        if (savedToken) setAccessToken(savedToken);
       }
     } catch (err) {
       console.warn('로컬 저장된 Pi 계정 정보를 불러오지 못했습니다.', err);
@@ -114,10 +135,6 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     setCurrentUrl(window.location.href);
-    // Enable Pi SDK sandbox mode for frontend testing
-    if (window.Pi) {
-      try { window.Pi.sandbox = true; } catch (e) { /* ignore */ }
-    }
     setIsPiBrowser(!!window.Pi && typeof window.Pi.authenticate === 'function');
   }, []);
 
@@ -126,13 +143,14 @@ export default function App() {
       localStorage.removeItem('piAccount');
       return;
     }
-    localStorage.setItem('piAccount', JSON.stringify({ piUser, userStats }));
-  }, [piUser, userStats]);
+    localStorage.setItem('piAccount', JSON.stringify({ piUser, userStats, accessToken }));
+  }, [piUser, userStats, accessToken]);
 
   const handleLogout = () => {
     setPiUser(null);
     setUserStats(null);
     setRewardInfo(null);
+    setAccessToken(null);
     localStorage.removeItem('piAccount');
     notify('Pi 계정 연동이 해제되었습니다.', 'success');
   };
@@ -140,7 +158,7 @@ export default function App() {
   const refreshUserStats = async () => {
     if (!piUser?.uid) return;
     try {
-      const res = await API.get(`/users/${piUser.uid}`);
+      const res = await API.get(`/users/${piUser.uid}`, auth(accessToken));
       if (res.data?.stats) {
         setUserStats(res.data.stats);
       }
@@ -169,38 +187,35 @@ export default function App() {
     if (Pi && isPiBrowser) {
       setLoading(true);
       try {
-        // 미완료 결제 처리 콜백
-        const onIncompletePayment = async (payment) => {
+        console.log("[Pi] authenticate 시작, Pi 객체:", !!window.Pi);
+        let incompletePayment = null;
+        const authResult = await Pi.authenticate(
+          ["username", "payments", "wallet_address"],
+          (payment) => { incompletePayment = payment; }
+        );
+        console.log("[Pi] authenticate 완료:", authResult);
+
+        const res = await API.post("/auth/verify", {}, auth(authResult.accessToken));
+
+        // 미완료 결제가 남아 있으면 새 결제가 막히므로 서버에서 정리
+        if (incompletePayment) {
           try {
-            await API.post("/payments/incomplete", { payment });
-          } catch (e) { console.error("미완료 결제 처리 실패", e); }
-        };
+            const r = await API.post("/payments/incomplete", { payment: incompletePayment }, auth(authResult.accessToken));
+            if (r.data?.premiumUntil) res.data.user.isPremium = true;
+          } catch (e) {
+            console.warn("[Pi] 미완료 결제 처리 실패", e);
+          }
+        }
 
-        console.log("Pi.authenticate() 시작...");
-        // Pi SDK 인증 (username + payments 스코프 요청)
-        const authResult = await Promise.race([
-          Pi.authenticate(
-            ["username", "payments"],
-            onIncompletePayment
-          ),
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Pi 인증 타임아웃 (30초)")), 30000)
-          )
-        ]);
-
-        console.log("Pi.authenticate() 완료. 백엔드 검증 시작...");
-        // 백엔드에서 토큰 검증 + 사용자 정보 조회
-        const res = await API.post("/auth/verify", {
-          accessToken: authResult.accessToken,
-        });
-
+        setAccessToken(authResult.accessToken);
         setPiUser(res.data.user);
         setUserStats(res.data.user);
         notify(`환영합니다, ${res.data.user.username}! 👋`);
 
       } catch (err) {
-        console.error("로그인 실패:", err);
-        notify(`로그인 실패: ${err.message || err}`, "error");
+        const errMsg = err?.message || JSON.stringify(err) || String(err);
+        console.error("[Pi] 로그인 오류 원문:", err);
+        notify(`로그인 실패: ${errMsg}`, "error");
       } finally {
         setLoading(false);
       }
@@ -235,14 +250,12 @@ export default function App() {
     setLoading(true);
     try {
       const res = await API.post("/rewards/give", {
-        uid:        piUser.uid,
-        exerciseId: selExercise.id,
-        amount:     selExercise.reward,
-        memo:       `${selExercise.title} 완료 보상`,
-      });
+        exerciseId:  selExercise.id,
+        memo:        `${selExercise.title} 완료 보상`,
+      }, auth(accessToken));
 
       setRewardInfo({
-        reward:    selExercise.reward,
+        reward:    res.data.reward,
         totalPi:   res.data.totalPi,
         completed: res.data.completed,
       });
@@ -254,7 +267,12 @@ export default function App() {
       setScreen("complete");
 
     } catch (err) {
-      const msg = err.response?.data?.error || "보상 지급에 실패했습니다.";
+      const data = err.response?.data;
+      const msg = err.response?.status === 401
+        ? "로그인이 만료되었습니다. 다시 로그인해 주세요."
+        : data?.detail
+          ? `${data.error} — ${JSON.stringify(data.detail)}`
+          : data?.error || err.message || "보상 지급에 실패했습니다.";
       notify(msg, "error");
       setScreen("home");
     } finally {
@@ -275,13 +293,11 @@ export default function App() {
       }, {
         // 결제 준비 완료 → 백엔드 승인
         onReadyForServerApproval: async (paymentId) => {
-          await API.post("/payments/approve", { paymentId });
+          await API.post("/payments/approve", { paymentId }, auth(accessToken));
         },
         // 블록체인 완료 → 백엔드 완료 처리
         onReadyForServerCompletion: async (paymentId, txid) => {
-          await API.post("/payments/complete", {
-            paymentId, txid, uid: piUser.uid,
-          });
+          await API.post("/payments/complete", { paymentId, txid }, auth(accessToken));
           notify("Pro 구독 활성화 완료! 🎉");
           setUserStats(prev => ({ ...prev, isPremium: true }));
         },
@@ -644,17 +660,16 @@ export default function App() {
       onComplete={(record) => {
         // 시력 측정 완료 시 PI 소액 보상 지급
         if (piUser && record) {
-          fetch("/api/rewards/give", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              uid:        piUser.uid,
-              exerciseId: "vision_test",
-              amount:     0.3,
-              memo:       "시력 측정 완료 보상",
-            }),
-          }).catch(() => {});
-          setUserStats(prev => prev ? ({ ...prev, totalPi: +(prev.totalPi + 0.3).toFixed(2) }) : prev);
+          API.post("/rewards/give", {
+            exerciseId: "vision_test",
+            memo:       "시력 측정 완료 보상",
+          }, auth(accessToken))
+            .then(res => setUserStats(prev => prev ? ({
+              ...prev,
+              totalPi:        res.data.totalPi,
+              completedToday: res.data.completed,
+            }) : prev))
+            .catch(() => {});
         }
         setScreen("home");
       }}
