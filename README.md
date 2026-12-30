@@ -1,6 +1,6 @@
-# 👁️ 아이케어 파이 (EyeCare Pi)
+# 👁️ Eye-Health
 
-> Pi Network 연동 눈 건강 관리 + PI 보상 앱
+> Eye care app with Pi Network login and PI rewards
 
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-black)](https://vercel.com)
 [![Pi Network](https://img.shields.io/badge/Pi-Network-purple)](https://minepi.com)
@@ -8,115 +8,108 @@
 
 ---
 
-## 📱 주요 기능
+## 📱 Features
 
-| 기능 | 설명 |
+| Feature | Description |
 |------|------|
-| 👁️ **눈 운동 루틴** | 20-20-20, 팔밍, 스트레칭, 초점 훈련 |
-| 🔬 **시력 자가측정** | 스넬렌 시력표 + 난시 + 색각 검사 |
-| 🔐 **Pi 로그인** | Pi SDK 인증 (KYC 연동) |
-| 💰 **PI 보상** | 운동 완료 시 자동 PI 지급 (A2U) |
-| 🌟 **Pro 구독** | Pi 결제 월정액 구독 (U2A) |
-| 📊 **기록 관리** | 시력 변화 추이, 연속 달성 현황 |
+| 👁️ **Eye exercises** | 20-20-20, palming, stretching, focus training |
+| 🔬 **Vision self-test** | Snellen chart + astigmatism + color vision |
+| 🔐 **Pi login** | Pi SDK authentication (KYC) |
+| 💰 **PI rewards** | PI paid out for completed exercises (A2U) |
+| 🌟 **Pro subscription** | Monthly subscription paid in Pi (U2A) |
+| 📊 **History** | Vision trend and daily streak |
 
 ---
 
-## 🗂️ 폴더 구조
+## 🗂️ Project structure
 
 ```
 eye-health-pi/
-├── api/                        ← Vercel Serverless Functions (백엔드)
-│   ├── auth/verify.js          ← Pi 토큰 검증
-│   ├── rewards/give.js         ← A2U 보상 지급
-│   ├── payments/approve.js     ← U2A 결제 승인
-│   ├── payments/complete.js    ← U2A 결제 완료
-│   ├── payments/incomplete.js  ← 미완료 결제 복구
-│   └── users/[uid].js          ← 사용자 통계
+├── api/                        ← Vercel Serverless Functions (backend)
+│   ├── _lib/                   ← Shared code (storage, Pi auth, users, payments)
+│   ├── auth/verify.js          ← Verify Pi token
+│   ├── rewards/give.js         ← Rewards (A2U payout)
+│   ├── payments/approve.js     ← Approve U2A payment
+│   ├── payments/complete.js    ← Complete U2A payment
+│   ├── payments/incomplete.js  ← Resolve incomplete payments
+│   └── users/[uid].js          ← User stats
 ├── src/
-│   ├── App.jsx                 ← 메인 앱 (홈·운동·완료·시력측정)
+│   ├── App.jsx                 ← Main app (home, exercise, complete, vision test)
 │   └── components/
-│       └── VisionTestModule.jsx ← 시력 측정 모듈
+│       └── VisionTestModule.jsx ← Vision test module
 ├── public/
-│   └── index.html              ← Pi SDK 스크립트 포함
-├── backend/                    ← 로컬 개발용 Express 서버
-│   ├── server.js
-│   └── package.json
-├── vercel.json                 ← Vercel 배포 설정
+│   ├── index.html              ← Loads the Pi SDK
+│   └── validation-key.txt      ← Pi domain validation key
+├── backend/                    ← Legacy Express server for local development
+├── vercel.json                 ← Vercel config
 ├── package.json
-└── .env.example                ← 환경변수 템플릿
+└── .env.example                ← Environment variable template
 ```
 
 ---
 
-## 🚀 로컬 실행
+## 🚀 Run locally
 
 ```bash
-# 1. 저장소 클론
 git clone https://github.com/67kimswo-ai/eye-health-pi.git
 cd eye-health-pi
-
-# 2. 패키지 설치
 npm install
-
-# 3. 환경변수 설정
-cp .env.example .env
-# .env 파일에 PI_API_KEY 입력
-
-# 4. 실행
-npm start
-# → http://localhost:3000
+cp .env.example .env.local     # then fill in PI_API_KEY
+npm start                      # → http://localhost:3000
 ```
+
+Pi login and payments only work inside Pi Browser.
 
 ---
 
-## ☁️ Vercel 배포
+## ☁️ Deploy to Vercel
 
 ```bash
-# Vercel CLI 설치
 npm i -g vercel
-
-# 배포
-vercel --prod
+vercel deploy --prod
 ```
 
-Vercel 대시보드 → Environment Variables → `PI_API_KEY` 추가
+The Vercel project is not connected to GitHub, so pushing does not deploy. Run the command above, or connect it with `vercel git connect`.
 
 ---
 
-## 🔌 Pi SDK 연동 흐름
+## 🔌 Pi SDK flow
 
 ```
-[Pi 브라우저] Pi.authenticate()
+[Pi Browser] Pi.authenticate()
       ↓
-[백엔드] /api/auth/verify → Pi Platform API 검증
+[Backend] /api/auth/verify → verified with Pi Platform API
       ↓
-[운동 완료] /api/rewards/give → A2U 자동 PI 지급
+[Exercise done] /api/rewards/give → A2U PI payout
       ↓
-[구독 결제] Pi.createPayment() → U2A 결제 흐름
+[Subscription] Pi.createPayment() → U2A payment flow
 ```
 
 ---
 
-## 🛠️ 기술 스택
+## 🛠️ Tech stack
 
-- **프론트엔드**: React 18, Pi SDK
-- **백엔드**: Vercel Serverless Functions (Node.js)
-- **배포**: Vercel
-- **인증**: Pi Network OAuth
-- **결제**: Pi Platform API (A2U / U2A)
-
----
-
-## ⚠️ 환경변수
-
-```env
-PI_API_KEY=Pi_개발자_포털에서_발급
-```
-
-> `.env` 파일은 절대 GitHub에 올리지 마세요! `.gitignore`에 포함되어 있습니다.
+- **Frontend**: React 18, Pi SDK
+- **Backend**: Vercel Serverless Functions (Node.js), pi-backend
+- **Storage**: Upstash Redis
+- **Auth**: Pi Network
+- **Payments**: Pi Platform API (A2U / U2A)
 
 ---
 
-## 📄 라이선스
+## ⚠️ Environment variables
+
+| Name | Description |
+|------|------|
+| `PI_API_KEY` | Server API Key from the Pi Developer Portal |
+| `PI_WALLET_PRIVATE_SEED` | App wallet seed for A2U payouts (starts with S) |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Set automatically when Upstash Redis is connected |
+| `A2U_ENABLED` | Set to `false` to turn off real payouts |
+
+> Never commit `.env` files. They are listed in `.gitignore`.
+
+---
+
+## 📄 License
 
 MIT License © 2025 67kimswo-ai

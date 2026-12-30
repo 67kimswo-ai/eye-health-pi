@@ -1,8 +1,8 @@
-// ── 저장소 (Upstash Redis / 메모리 폴백) ──────────────
-// Vercel Marketplace → Upstash Redis 연결 시 아래 환경변수가 자동 주입됩니다.
+// ── Storage (Upstash Redis / in-memory fallback) ──────────────
+// Connecting Upstash Redis via Vercel Marketplace injects these env vars automatically:
 //   UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN
-//   (구 Vercel KV: KV_REST_API_URL / KV_REST_API_TOKEN)
-// 설정이 없으면 메모리 저장소로 동작하며, 이 경우 실제 Pi 지급(A2U)은 차단됩니다.
+//   (legacy Vercel KV: KV_REST_API_URL / KV_REST_API_TOKEN)
+// Without them an in-memory store is used, and real Pi payouts (A2U) are blocked.
 // ──────────────────────────────────────────────────
 
 const url   = process.env.UPSTASH_REDIS_REST_URL   || process.env.KV_REST_API_URL;
@@ -15,11 +15,11 @@ if (isPersistent) {
   const { Redis } = require('@upstash/redis');
   redis = new Redis({ url, token });
 } else {
-  console.warn('⚠️ Redis 미설정 — 메모리 저장소 사용 (서버리스 환경에서 데이터가 유실됩니다, A2U 지급 비활성)');
+  console.warn('⚠️ Redis not configured — using in-memory store (data is lost on serverless, A2U payouts disabled)');
   redis = createMemoryStore();
 }
 
-// Upstash 와 동일한 시그니처의 최소 메모리 구현 (개발용)
+// Minimal in-memory store with the same signatures as Upstash (for development)
 function createMemoryStore() {
   const mem = global.__memStore || (global.__memStore = new Map());
   const exp = global.__memExp   || (global.__memExp   = new Map());

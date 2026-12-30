@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-// ── 시력 측정 데이터 ──────────────────────────────────────────
+// ── Vision test data ──────────────────────────────────────────
 const SNELLEN_ROWS = [
   { size: 72, letters: ["E"],               vision: "0.1", label: "0.1" },
   { size: 58, letters: ["F", "P"],          vision: "0.2", label: "0.2" },
@@ -166,16 +166,16 @@ function generateIshihara(number, numberDots, bgColor, seed) {
   return allDots;
 }
 
-// ── 결과 등급 ───────────────────────────────────────────────
+// ── Result grades ───────────────────────────────────────────────
 function getVisionGrade(v) {
   const n = parseFloat(v);
-  if (n >= 1.2) return { label: "최상", color: "#00C9A7", emoji: "🌟" };
-  if (n >= 0.8) return { label: "정상", color: "#4E9AF1", emoji: "✅" };
-  if (n >= 0.5) return { label: "약시 주의", color: "#F59E0B", emoji: "⚠️" };
-  return { label: "안과 방문 권장", color: "#EF4444", emoji: "🏥" };
+  if (n >= 1.2) return { label: "Excellent", color: "#00C9A7", emoji: "🌟" };
+  if (n >= 0.8) return { label: "Normal", color: "#4E9AF1", emoji: "✅" };
+  if (n >= 0.5) return { label: "Mild low vision", color: "#F59E0B", emoji: "⚠️" };
+  return { label: "See an eye doctor", color: "#EF4444", emoji: "🏥" };
 }
 
-// ── 메인 컴포넌트 ───────────────────────────────────────────
+// ── Main component ───────────────────────────────────────────
 export default function VisionTestModule({ onComplete, piUser }) {
   const [step, setStep]         = useState("intro");    // intro|distance|snellen|astigmatism|color|result
   const [eye, setEye]           = useState("right");    // right|left
@@ -192,7 +192,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
   const [distanceOk, setDistanceOk] = useState(false);
   const timerRef = useRef();
 
-  // 거리 확인 타이머
+  // Distance check timer
   useEffect(() => {
     if (step === "distance") {
       let t = 3;
@@ -249,7 +249,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
           seed
         ),
         answer: String(num),
-        label: "숫자가 보이시나요?",
+        label: "Can you see the number?",
       });
       const n1 = rndNum();
       const n2 = rndNum();
@@ -287,7 +287,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
     if (onComplete) onComplete(record);
   };
 
-  // ── 공통 스타일 ─────────────────────────────────────────
+  // ── Shared styles ─────────────────────────────────────────
   const bg = {
     minHeight: "100vh",
     background: "linear-gradient(160deg,#060d18 0%,#0b1829 60%,#071220 100%)",
@@ -352,7 +352,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
         borderRadius:20,padding:"5px 16px",marginBottom:24
       }}>
         <div style={{width:7,height:7,borderRadius:"50%",background:"#00C9A7",animation:"pulse2 2s infinite"}}/>
-        <span style={{fontSize:11,color:"#00C9A7",letterSpacing:1}}>AI 시력 측정 모듈</span>
+        <span style={{fontSize:11,color:"#00C9A7",letterSpacing:1}}>AI VISION TEST</span>
       </div>
 
       <div style={{fontSize:56,marginBottom:12}}>🔬</div>
@@ -360,17 +360,17 @@ export default function VisionTestModule({ onComplete, piUser }) {
         fontSize:26,fontWeight:700,margin:"0 0 10px",
         background:"linear-gradient(135deg,#fff 0%,#00C9A7 100%)",
         WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"
-      }}>시력 자가 측정</h1>
+      }}>Vision Self-Test</h1>
       <p style={{color:"rgba(255,255,255,0.45)",fontSize:13,lineHeight:1.8,marginBottom:36}}>
-        스넬렌 시력표 · 난시 검사 · 색각 검사<br/>
-        약 3~5분 소요 · 결과는 기기에 저장됩니다
+        Snellen chart · Astigmatism · Color vision<br/>
+        Takes about 3–5 min · Results are saved on your device
       </p>
 
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12,marginBottom:32}}>
         {[
-          {icon:"👁️",label:"시력 측정",desc:"스넬렌 시력표"},
-          {icon:"🎯",label:"난시 검사",desc:"방사선 패턴"},
-          {icon:"🌈",label:"색각 검사",desc:"이시하라 도표"},
+          {icon:"👁️",label:"Visual acuity",desc:"Snellen chart"},
+          {icon:"🎯",label:"Astigmatism",desc:"Radial pattern"},
+          {icon:"🌈",label:"Color vision",desc:"Ishihara plates"},
         ].map((c,i)=>(
           <div key={i} style={{...panel({padding:"16px 10px",textAlign:"center"})}}>
             <div style={{fontSize:26,marginBottom:6}}>{c.icon}</div>
@@ -382,17 +382,17 @@ export default function VisionTestModule({ onComplete, piUser }) {
 
       <div style={{...panel({padding:16,marginBottom:28,textAlign:"left"})}}>
         <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",lineHeight:1.9}}>
-          ⚠️ <strong style={{color:"rgba(255,255,255,0.7)"}}>주의사항</strong><br/>
-          • 화면에서 <strong>40~50cm</strong> 거리를 유지하세요<br/>
-          • 밝은 곳에서 측정하세요<br/>
-          • 안경·렌즈 착용 상태로 측정 가능합니다<br/>
-          • 이 결과는 참고용이며 의학적 진단이 아닙니다
+          ⚠️ <strong style={{color:"rgba(255,255,255,0.7)"}}>Before you start</strong><br/>
+          • Keep <strong>40–50cm</strong> from the screen<br/>
+          • Test in a well-lit place<br/>
+          • You may wear glasses or contact lenses<br/>
+          • Results are for reference only, not a medical diagnosis
         </div>
       </div>
 
       {history.length > 0 && (
         <div style={{...panel({padding:16,marginBottom:24})}}>
-          <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",marginBottom:10}}>📊 최근 측정 기록</div>
+          <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",marginBottom:10}}>📊 Recent results</div>
           {history.slice(0,3).map((h,i)=>(
             <div key={i} style={{
               display:"flex",justifyContent:"space-between",alignItems:"center",
@@ -401,8 +401,8 @@ export default function VisionTestModule({ onComplete, piUser }) {
             }}>
               <span style={{fontSize:11,color:"rgba(255,255,255,0.4)"}}>{h.date} {h.time}</span>
               <div style={{display:"flex",gap:12}}>
-                <span style={{fontSize:12,color:"#4E9AF1"}}>우 {h.right}</span>
-                <span style={{fontSize:12,color:"#00C9A7"}}>좌 {h.left}</span>
+                <span style={{fontSize:12,color:"#4E9AF1"}}>R {h.right}</span>
+                <span style={{fontSize:12,color:"#00C9A7"}}>L {h.left}</span>
               </div>
             </div>
           ))}
@@ -410,7 +410,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
       )}
 
       <button onClick={() => setStep("distance")} style={{...primaryBtn({width:"100%",padding:"16px 0",fontSize:16})}}>
-        측정 시작하기 →
+        Start test →
       </button>
     </div>
   );
@@ -420,9 +420,9 @@ export default function VisionTestModule({ onComplete, piUser }) {
   // ════════════════════════════════════════════════════════
   if (step === "distance") return wrap(
     <div style={{paddingTop:60,textAlign:"center"}}>
-      <h2 style={{fontSize:20,fontWeight:700,marginBottom:8}}>측정 거리 확인</h2>
+      <h2 style={{fontSize:20,fontWeight:700,marginBottom:8}}>Check Your Distance</h2>
       <p style={{color:"rgba(255,255,255,0.45)",fontSize:13,marginBottom:48}}>
-        화면에서 40~50cm 거리를 유지해 주세요
+        Please stay 40–50cm from the screen
       </p>
 
       <div style={{
@@ -449,7 +449,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
 
       {!distanceOk ? (
         <div style={{color:"rgba(255,255,255,0.5)",fontSize:14}}>
-          거리를 조정하는 중...
+          Adjusting distance...
         </div>
       ) : (
         <div className="fade-up">
@@ -459,12 +459,12 @@ export default function VisionTestModule({ onComplete, piUser }) {
             borderRadius:12,padding:"8px 20px",marginBottom:32,
             fontSize:13,color:"#00C9A7"
           }}>
-            준비 완료! 측정을 시작합니다
+            Ready! Starting the test
           </div>
           <div style={{display:"flex",gap:12,justifyContent:"center"}}>
             <button onClick={() => startSnellen("right")}
               style={primaryBtn({fontSize:15,padding:"14px 28px"})}>
-              우안부터 시작 →
+              Start with right eye →
             </button>
           </div>
         </div>
@@ -477,17 +477,17 @@ export default function VisionTestModule({ onComplete, piUser }) {
   // ════════════════════════════════════════════════════════
   if (step === "snellen") {
     const row = SNELLEN_ROWS[rowIdx];
-    const eyeLabel = eye === "right" ? "우안 (오른쪽 눈)" : "좌안 (왼쪽 눈)";
+    const eyeLabel = eye === "right" ? "Right eye" : "Left eye";
     const eyeColor = eye === "right" ? "#4E9AF1" : "#00C9A7";
     const progress = (rowIdx / SNELLEN_ROWS.length) * 100;
 
     return wrap(
       <div style={{paddingTop:40}}>
-        {/* 진행 */}
+        {/* Progress */}
         <div style={{marginBottom:24}}>
           <div style={{display:"flex",justifyContent:"space-between",marginBottom:8,fontSize:12}}>
             <span style={{color:eyeColor,fontWeight:600}}>{eyeLabel}</span>
-            <span style={{color:"rgba(255,255,255,0.4)"}}>시력 {row.label}</span>
+            <span style={{color:"rgba(255,255,255,0.4)"}}>Acuity {row.label}</span>
           </div>
           <div style={{height:4,background:"rgba(255,255,255,0.08)",borderRadius:4}}>
             <div style={{
@@ -497,18 +497,18 @@ export default function VisionTestModule({ onComplete, piUser }) {
           </div>
         </div>
 
-        {/* 한 쪽 눈 가리기 안내 */}
+        {/* Cover-one-eye guide */}
         <div style={{
           ...panel({padding:"10px 16px",marginBottom:20,
           display:"flex",alignItems:"center",gap:10})
         }}>
           <span style={{fontSize:20}}>{eye==="right"?"🫲":"🫱"}</span>
           <span style={{fontSize:12,color:"rgba(255,255,255,0.5)"}}>
-            {eye==="right" ? "왼쪽 눈을 가리고" : "오른쪽 눈을 가리고"} 오른쪽 눈으로 읽으세요
+            {eye==="right" ? "Cover your left eye and read with your right eye" : "Cover your right eye and read with your left eye"}
           </span>
         </div>
 
-        {/* 시력표 */}
+        {/* Eye chart */}
         <div style={{
           ...panel({
             padding:"32px 20px",marginBottom:24,textAlign:"center",
@@ -530,7 +530,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
         </div>
 
         <p style={{textAlign:"center",fontSize:13,color:"rgba(255,255,255,0.4)",marginBottom:24}}>
-          위 글자가 잘 보이시나요?
+          Can you clearly see the letters above?
         </p>
 
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
@@ -540,7 +540,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
               background:"linear-gradient(135deg,#00C9A7,#0094d4)",
               color:"#fff",fontSize:15,fontWeight:700,cursor:"pointer"
             }}>
-            ✅ 잘 보여요
+            ✅ Yes, clearly
           </button>
           <button onClick={() => handleSnellenAnswer(false)}
             style={{
@@ -548,7 +548,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
               background:"rgba(239,68,68,0.1)",
               color:"rgba(255,255,255,0.8)",fontSize:15,fontWeight:700,cursor:"pointer"
             }}>
-            ❌ 안 보여요
+            ❌ No
           </button>
         </div>
       </div>
@@ -561,15 +561,15 @@ export default function VisionTestModule({ onComplete, piUser }) {
   if (step === "astigmatism") return wrap(
     <div style={{paddingTop:40}}>
       <div style={{textAlign:"center",marginBottom:28}}>
-        <div style={{fontSize:11,color:"#F59E0B",letterSpacing:1,marginBottom:8}}>2단계 · 난시 검사</div>
-        <h2 style={{fontSize:20,fontWeight:700,marginBottom:6}}>방사선 패턴 검사</h2>
+        <div style={{fontSize:11,color:"#F59E0B",letterSpacing:1,marginBottom:8}}>Step 2 · Astigmatism</div>
+        <h2 style={{fontSize:20,fontWeight:700,marginBottom:6}}>Radial Pattern Test</h2>
         <p style={{color:"rgba(255,255,255,0.45)",fontSize:12,lineHeight:1.7}}>
-          아래 선들이 <strong style={{color:"#fff"}}>모두 같은 진하기</strong>로 보이면 정상입니다<br/>
-          일부 선이 더 진하거나 흐리게 보이면 난시 의심
+          If all lines look <strong style={{color:"#fff"}}>equally dark</strong>, your result is normal<br/>
+          If some lines look darker or blurrier, you may have astigmatism
         </p>
       </div>
 
-      {/* 방사선 패턴 */}
+      {/* Radial pattern */}
       <div style={{
         ...panel({padding:32,marginBottom:28,textAlign:"center",
         display:"flex",alignItems:"center",justifyContent:"center"})
@@ -592,20 +592,20 @@ export default function VisionTestModule({ onComplete, piUser }) {
       </div>
 
       <p style={{textAlign:"center",fontSize:13,color:"rgba(255,255,255,0.45)",marginBottom:20}}>
-        선들이 모두 균일하게 보이나요?
+        Do all lines look even?
       </p>
 
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-        <button onClick={() => handleAstig("정상")} style={{
+        <button onClick={() => handleAstig("Normal")} style={{
           padding:"15px 0",border:"none",borderRadius:14,
           background:"linear-gradient(135deg,#00C9A7,#0094d4)",
           color:"#fff",fontSize:14,fontWeight:700,cursor:"pointer"
-        }}>✅ 모두 균일해요</button>
-        <button onClick={() => handleAstig("난시 의심")} style={{
+        }}>✅ All even</button>
+        <button onClick={() => handleAstig("Possible astigmatism")} style={{
           padding:"15px 0",border:"1px solid rgba(245,158,11,0.4)",borderRadius:14,
           background:"rgba(245,158,11,0.1)",
           color:"rgba(255,255,255,0.8)",fontSize:14,fontWeight:700,cursor:"pointer"
-        }}>⚠️ 일부가 달라요</button>
+        }}>⚠️ Some differ</button>
       </div>
     </div>
   );
@@ -619,13 +619,13 @@ export default function VisionTestModule({ onComplete, piUser }) {
       <div style={{paddingTop:40}}>
         <div style={{textAlign:"center",marginBottom:24}}>
           <div style={{fontSize:11,color:"#A78BFA",letterSpacing:1,marginBottom:8}}>
-            3단계 · 색각 검사 ({colorIdx+1}/{colorTests.length})
+            Step 3 · Color vision ({colorIdx+1}/{colorTests.length})
           </div>
-          <h2 style={{fontSize:20,fontWeight:700,marginBottom:6}}>이시하라 색각 검사</h2>
+          <h2 style={{fontSize:20,fontWeight:700,marginBottom:6}}>Ishihara Color Test</h2>
           <p style={{color:"rgba(255,255,255,0.45)",fontSize:12}}>{test.label}</p>
         </div>
 
-        {/* 이시하라 도표 */}
+        {/* Ishihara plate */}
         <div style={{
           ...panel({
             marginBottom:24,overflow:"hidden",
@@ -647,7 +647,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
         </div>
 
         <p style={{textAlign:"center",fontSize:13,color:"rgba(255,255,255,0.45)",marginBottom:20}}>
-          원 안에서 숫자가 보이시나요?
+          Can you see a number in the circle?
         </p>
 
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
@@ -669,7 +669,7 @@ export default function VisionTestModule({ onComplete, piUser }) {
                   transition:"all 0.2s",
                   fontWeight: opt === test.answer ? 600 : 400,
                 }}>
-                {opt === "안 보여요" ? "👁️‍🗨️ 안 보여요" : `🔢 ${opt}`}
+                {opt === "Can't see" ? "👁️‍🗨️ Can't see" : `🔢 ${opt}`}
               </button>
             ));
           })()}
@@ -694,17 +694,17 @@ export default function VisionTestModule({ onComplete, piUser }) {
             fontSize:24,fontWeight:700,marginBottom:6,
             background:"linear-gradient(135deg,#fff,#00C9A7)",
             WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"
-          }}>측정 완료!</h2>
+          }}>Test Complete!</h2>
           <p style={{color:"rgba(255,255,255,0.4)",fontSize:12}}>
-            {new Date().toLocaleDateString("ko-KR")} 측정 결과
+            {new Date().toLocaleDateString("en-US")} results
           </p>
         </div>
 
-        {/* 시력 결과 */}
+        {/* Acuity results */}
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
           {[
-            {label:"우안 (오른쪽)", value:results.right, grade:rightGrade, color:"#4E9AF1"},
-            {label:"좌안 (왼쪽)",   value:results.left,  grade:leftGrade,  color:"#00C9A7"},
+            {label:"Right eye",     value:results.right, grade:rightGrade, color:"#4E9AF1"},
+            {label:"Left eye",      value:results.left,  grade:leftGrade,  color:"#00C9A7"},
           ].map((eye,i)=>(
             <div key={i} style={{
               background:`linear-gradient(135deg,${eye.color}12,${eye.color}06)`,
@@ -728,39 +728,39 @@ export default function VisionTestModule({ onComplete, piUser }) {
           ))}
         </div>
 
-        {/* 난시·색각 결과 */}
+        {/* Astigmatism & color results */}
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:20}}>
           <div style={{...panel({padding:"14px",textAlign:"center"})}}>
-            <div style={{fontSize:10,color:"rgba(255,255,255,0.4)",marginBottom:6}}>난시 검사</div>
-            <div style={{fontSize:20,marginBottom:4}}>{astigResult==="정상"?"✅":"⚠️"}</div>
+            <div style={{fontSize:10,color:"rgba(255,255,255,0.4)",marginBottom:6}}>Astigmatism</div>
+            <div style={{fontSize:20,marginBottom:4}}>{astigResult==="Normal"?"✅":"⚠️"}</div>
             <div style={{
               fontSize:13,fontWeight:600,
-              color: astigResult==="정상" ? "#00C9A7" : "#F59E0B"
+              color: astigResult==="Normal" ? "#00C9A7" : "#F59E0B"
             }}>{astigResult}</div>
           </div>
           <div style={{...panel({padding:"14px",textAlign:"center"})}}>
-            <div style={{fontSize:10,color:"rgba(255,255,255,0.4)",marginBottom:6}}>색각 검사</div>
+            <div style={{fontSize:10,color:"rgba(255,255,255,0.4)",marginBottom:6}}>Color vision</div>
             <div style={{fontSize:20,marginBottom:4}}>{colorPass?"✅":"⚠️"}</div>
             <div style={{
               fontSize:13,fontWeight:600,
               color: colorPass ? "#00C9A7" : "#F59E0B"
-            }}>{colorPass?"정상":"이상 의심"}</div>
+            }}>{colorPass?"Normal":"Possible deficiency"}</div>
           </div>
         </div>
 
-        {/* 권고사항 */}
+        {/* Recommendations */}
         <div style={{...panel({padding:16,marginBottom:20})}}>
           <div style={{fontSize:12,fontWeight:600,marginBottom:10,color:"rgba(255,255,255,0.7)"}}>
-            💡 권고사항
+            💡 Recommendations
           </div>
           {[
             parseFloat(results.right)<0.5 || parseFloat(results.left)<0.5
-              ? "시력이 낮습니다. 안과 방문을 권장합니다."
-              : "시력이 양호합니다. 꾸준한 눈 운동을 유지하세요.",
-            astigResult === "난시 의심"
-              ? "난시 증상이 의심됩니다. 안과에서 정밀 검사를 받아보세요."
+              ? "Your vision is low. We recommend seeing an eye doctor."
+              : "Your vision is good. Keep up your eye exercises.",
+            astigResult === "Possible astigmatism"
+              ? "Possible astigmatism. Consider a full eye exam."
               : null,
-            !colorPass ? "색각 이상이 의심됩니다. 전문의 상담을 권장합니다." : null,
+            !colorPass ? "Possible color vision deficiency. We recommend consulting a specialist." : null,
           ].filter(Boolean).map((msg,i) => (
             <div key={i} style={{
               fontSize:12,color:"rgba(255,255,255,0.5)",
@@ -770,14 +770,14 @@ export default function VisionTestModule({ onComplete, piUser }) {
             }}>• {msg}</div>
           ))}
           <div style={{fontSize:10,color:"rgba(255,255,255,0.25)",marginTop:10}}>
-            ※ 본 결과는 참고용이며 의학적 진단이 아닙니다
+            ※ Results are for reference only, not a medical diagnosis
           </div>
         </div>
 
-        {/* 기록 */}
+        {/* History */}
         {history.length > 1 && (
           <div style={{...panel({padding:16,marginBottom:20})}}>
-            <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",marginBottom:12}}>📈 시력 변화 추이</div>
+            <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",marginBottom:12}}>📈 Vision trend</div>
             <div style={{display:"flex",flexDirection:"column",gap:6}}>
               {history.slice(0,5).map((h,i)=>(
                 <div key={i} style={{
@@ -787,8 +787,8 @@ export default function VisionTestModule({ onComplete, piUser }) {
                 }}>
                   <span style={{fontSize:11,color:"rgba(255,255,255,0.35)"}}>{h.date}</span>
                   <div style={{display:"flex",gap:16}}>
-                    <span style={{fontSize:12,color:"#4E9AF1",fontFamily:"'Orbitron',monospace"}}>우 {h.right}</span>
-                    <span style={{fontSize:12,color:"#00C9A7",fontFamily:"'Orbitron',monospace"}}>좌 {h.left}</span>
+                    <span style={{fontSize:12,color:"#4E9AF1",fontFamily:"'Orbitron',monospace"}}>R {h.right}</span>
+                    <span style={{fontSize:12,color:"#00C9A7",fontFamily:"'Orbitron',monospace"}}>L {h.left}</span>
                   </div>
                 </div>
               ))}
@@ -801,10 +801,10 @@ export default function VisionTestModule({ onComplete, piUser }) {
             padding:"14px 0",border:"1px solid rgba(255,255,255,0.12)",borderRadius:14,
             background:"transparent",color:"rgba(255,255,255,0.7)",fontSize:13,
             fontWeight:600,cursor:"pointer"
-          }}>🔄 다시 측정</button>
+          }}>🔄 Test again</button>
           <button onClick={() => onComplete && onComplete(history[0])} style={{
             ...primaryBtn({padding:"14px 0",fontSize:13})
-          }}>홈으로 →</button>
+          }}>Home →</button>
         </div>
       </div>
     );

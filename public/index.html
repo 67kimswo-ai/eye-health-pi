@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0a0e1a" />
-  <meta name="description" content="눈 건강을 지키고 PI를 받으세요" />
-  <title>아이케어 파이 👁️</title>
+  <meta name="description" content="Protect your eyes and earn PI" />
+  <title>Eye-Health 👁️</title>
 
   <!-- Pi SDK -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -13,12 +13,12 @@
     if (typeof Pi !== 'undefined') {
       try {
         Pi.init({ version: '2.0', sandbox: false });
-        console.log('[Pi SDK] 초기화 완료');
+        console.log('[Pi SDK] initialized');
       } catch (e) {
-        console.error('[Pi SDK] 초기화 오류:', e);
+        console.error('[Pi SDK] init error:', e);
       }
     } else {
-      console.warn('[Pi SDK] Pi 객체 없음 — Pi Browser 아님');
+      console.warn('[Pi SDK] Pi object not found — not in Pi Browser');
     }
   </script>
 

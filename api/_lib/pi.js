@@ -1,16 +1,16 @@
-// ── Pi Platform API 헬퍼 ─────────────────────────
+// ── Pi Platform API helpers ─────────────────────────
 const axios = require('axios');
 
 const PI_API = 'https://api.minepi.com';
 
-// 서버 → Pi Platform (Server API Key)
+// Server → Pi Platform (Server API Key)
 const piServer = axios.create({
   baseURL: PI_API,
   headers: { Authorization: `Key ${process.env.PI_API_KEY}`, 'Content-Type': 'application/json' },
   timeout: 10000,
 });
 
-// accessToken 검증 → Pi 사용자 { uid, username } 반환. 실패 시 null.
+// Verify accessToken → returns Pi user { uid, username }, or null on failure.
 async function verifyAccessToken(accessToken) {
   if (!accessToken || typeof accessToken !== 'string') return null;
   try {
@@ -20,29 +20,29 @@ async function verifyAccessToken(accessToken) {
     });
     return data?.uid ? data : null;
   } catch (e) {
-    console.warn('Pi 토큰 검증 실패:', e.response?.status, e.response?.data || e.message);
+    console.warn('Pi token verification failed:', e.response?.status, e.response?.data || e.message);
     return null;
   }
 }
 
-// 요청에서 토큰 추출 (Authorization: Bearer xxx 또는 body.accessToken)
+// Read token from request (Authorization: Bearer xxx or body.accessToken)
 function tokenFromReq(req) {
   const h = req.headers?.authorization || '';
   if (h.startsWith('Bearer ')) return h.slice(7);
   return req.body?.accessToken;
 }
 
-// 인증 필수 핸들러용: 실패 시 401 응답 후 null 반환
+// For handlers that require auth: sends 401 and returns null on failure
 async function requireUser(req, res) {
   const piUser = await verifyAccessToken(tokenFromReq(req));
   if (!piUser) {
-    res.status(401).json({ error: '유효하지 않은 Pi 토큰입니다. 다시 로그인해 주세요.' });
+    res.status(401).json({ error: 'Invalid Pi token. Please log in again.' });
     return null;
   }
   return piUser;
 }
 
-// A2U(앱 → 사용자) 지급용 공식 SDK. 지갑 시드가 없으면 null.
+// Official SDK for A2U (app → user) payouts. null if no wallet seed.
 let _sdk;
 function getPiSdk() {
   if (_sdk !== undefined) return _sdk;

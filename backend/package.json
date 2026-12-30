@@ -1,7 +1,7 @@
 {
   "name": "eye-health-pi-backend",
   "version": "1.0.0",
-  "description": "아이케어 파이 - Pi Network SDK 백엔드",
+  "description": "Eye-Health - Pi Network SDK backend",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

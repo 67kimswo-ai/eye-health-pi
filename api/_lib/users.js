@@ -1,7 +1,7 @@
-// ── 사용자 데이터 ────────────────────────────────
+// ── User data ────────────────────────────────
 const { redis } = require('./db');
 
-// 보상 금액은 서버에서만 결정 (클라이언트 값 무시)
+// Reward amounts are set on the server only (client values are ignored)
 const REWARDS = {
   '1': 0.1,
   '2': 0.15,
@@ -10,10 +10,10 @@ const REWARDS = {
   vision_test: 0.3,
 };
 
-// 프리미엄 구독 상품
+// Premium subscription product
 const PREMIUM = { amount: 5, days: 30, plan: 'pro' };
 
-// 날짜는 한국시간(KST) 기준 YYYY-MM-DD
+// Dates are YYYY-MM-DD in Korea Standard Time (KST)
 function kstDate(offsetDays = 0) {
   const d = new Date(Date.now() + 9 * 3600 * 1000 + offsetDays * 86400000);
   return d.toISOString().slice(0, 10);
@@ -22,7 +22,7 @@ function kstDate(offsetDays = 0) {
 const userKey = (uid)       => `user:${uid}`;
 const doneKey = (uid, date) => `done:${uid}:${date}`;
 
-// 사용자 로드 (없으면 생성) + 연속 출석(streak) 갱신
+// Load user (create if missing) + update daily streak
 async function loadUser(uid, username) {
   const today     = kstDate();
   const yesterday = kstDate(-1);
@@ -55,7 +55,7 @@ async function completedToday(uid) {
   return (list || []).map((id) => (/^\d+$/.test(String(id)) ? Number(id) : String(id)));
 }
 
-// 오늘 해당 항목 보상 선점 (원자적). 이미 받았으면 false.
+// Atomically claim today's reward for an item. false if already claimed.
 async function claimToday(uid, exerciseId) {
   const key = doneKey(uid, kstDate());
   const added = await redis.sadd(key, String(exerciseId));

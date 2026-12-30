@@ -2,47 +2,47 @@
 chcp 65001 >nul
 echo.
 echo ========================================
-echo  아이케어 파이 - GitHub 백업 스크립트
-echo  저장소: 67kimswo-ai/eye-health-pi
+echo  Eye-Health - GitHub backup script
+echo  Repository: 67kimswo-ai/eye-health-pi
 echo ========================================
 echo.
 
-:: 현재 폴더 확인
-echo [1단계] 현재 위치: %CD%
+:: Show current folder
+echo [Step 1] Current folder: %CD%
 echo.
 
-:: Git 초기화
-echo [2단계] Git 초기화 중...
+:: Initialize Git
+echo [Step 2] Initializing Git...
 git init
 git branch -M main
 echo.
 
-:: 원격 저장소 연결
-echo [3단계] GitHub 저장소 연결 중...
+:: Connect remote repository
+echo [Step 3] Connecting GitHub repository...
 git remote remove origin 2>nul
 git remote add origin https://github.com/67kimswo-ai/eye-health-pi.git
-echo 연결 완료: https://github.com/67kimswo-ai/eye-health-pi.git
+echo Connected: https://github.com/67kimswo-ai/eye-health-pi.git
 echo.
 
-:: 파일 추가
-echo [4단계] 파일 추가 중...
+:: Add files
+echo [Step 4] Adding files...
 git add .
 echo.
 
-:: 커밋
-echo [5단계] 커밋 중...
-git commit -m "아이케어 파이 초기 백업 - Pi SDK + 시력측정 + Vercel 배포 구조"
+:: Commit
+echo [Step 5] Committing...
+git commit -m "Eye-Health backup - Pi SDK + vision test + Vercel deploy"
 echo.
 
-:: 푸시
-echo [6단계] GitHub에 업로드 중...
-echo (GitHub 로그인 창이 뜨면 로그인해 주세요)
+:: Push
+echo [Step 6] Uploading to GitHub...
+echo (Log in if a GitHub login window appears)
 echo.
 git push -u origin main
 echo.
 
 echo ========================================
-echo  백업 완료!
-echo  확인: https://github.com/67kimswo-ai/eye-health-pi
+echo  Backup complete!
+echo  Check: https://github.com/67kimswo-ai/eye-health-pi
 echo ========================================
 pause

@@ -15,6 +15,6 @@ module.exports = async (req, res) => {
     const { data } = await piServer.post(`/v2/payments/${encodeURIComponent(payment.identifier)}/approve`);
     res.status(200).json({ success: true, payment: data });
   } catch (err) {
-    sendError(res, err, '결제 승인 실패');
+    sendError(res, err, 'Failed to approve payment');
   }
 };
