@@ -531,6 +531,23 @@ export default function App() {
             </button>
           </div>
         )}
+
+        {/* Legal links */}
+        <div style={{ display:"flex",gap:10,marginTop:28 }}>
+          {[
+            { href:"/terms.html",   label:"📄 Terms of Service" },
+            { href:"/privacy.html", label:"🔒 Privacy Policy" },
+          ].map(l => (
+            <a key={l.href} href={l.href} style={{
+              flex:1,padding:"11px 0",borderRadius:12,textAlign:"center",textDecoration:"none",
+              border:"1px solid rgba(255,255,255,0.1)",background:"rgba(255,255,255,0.04)",
+              color:"rgba(255,255,255,0.6)",fontSize:12,
+            }}>{l.label}</a>
+          ))}
+        </div>
+        <div style={{ textAlign:"center",fontSize:10,color:"rgba(255,255,255,0.25)",marginTop:12 }}>
+          © 2026 Eye-Health · Not a medical diagnosis
+        </div>
       </div>
 
       <style>{`
